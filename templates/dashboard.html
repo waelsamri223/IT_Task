@@ -82,6 +82,11 @@
     <span class="stat-value" id="statDone">0</span>
     <span class="stat-hint">Delivered or resolved</span>
   </div>
+  <div class="stat stat-cancelled">
+    <span class="stat-label">Cancelled</span>
+    <span class="stat-value" id="statCancelled">0</span>
+    <span class="stat-hint">Won't be done</span>
+  </div>
   <button type="button" class="stat stat-overdue" id="statOverdueBtn" title="Show only overdue tickets">
     <span class="stat-label">Overdue</span>
     <span class="stat-value" id="statOverdue">0</span>
@@ -155,6 +160,13 @@
         <span class="col-count" data-count="done">0</span>
       </header>
       <div class="column-body" data-column="done" data-lane="done"></div>
+    </section>
+    <section class="column" data-column="cancelled">
+      <header class="column-head">
+        <h2>Cancelled</h2>
+        <span class="col-count" data-count="cancelled">0</span>
+      </header>
+      <div class="column-body" data-column="cancelled" data-lane="cancelled"></div>
     </section>
   </div>
 

@@ -256,7 +256,7 @@ kbd {
 /* --------------------------------------------------------------- stats ---- */
 .stats {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
   padding: 20px 28px 0;
 }
@@ -311,6 +311,7 @@ button.stat:focus-visible { outline: 2px solid var(--stat-color); outline-offset
 .stat-open     { --stat-color: var(--gold-dark); }
 .stat-progress { --stat-color: var(--teal-soft); }
 .stat-done     { --stat-color: var(--green); }
+.stat-cancelled { --stat-color: var(--muted); }
 .stat-overdue  { --stat-color: var(--clay); }
 .stat-updates  { --stat-color: var(--update); }
 
@@ -415,7 +416,7 @@ textarea { resize: vertical; }
 
 .board {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -433,6 +434,7 @@ textarea { resize: vertical; }
 .column[data-column="open"]       { --col-color: var(--gold); }
 .column[data-column="inprogress"] { --col-color: var(--teal-soft); }
 .column[data-column="done"]       { --col-color: var(--green); }
+.column[data-column="cancelled"]  { --col-color: var(--muted); }
 
 .column-head {
   display: flex;
@@ -529,6 +531,9 @@ textarea { resize: vertical; }
 .card.done { opacity: .66; }
 .card.done:hover { opacity: 1; }
 .card.done .card-title { text-decoration: line-through; text-decoration-color: var(--strike); }
+.card.cancelled { opacity: .55; filter: grayscale(.6); }
+.card.cancelled:hover { opacity: 1; filter: none; }
+.card.cancelled .card-title { text-decoration: line-through; text-decoration-color: var(--muted); }
 
 /* cards slide in when the board first draws */
 .card.enter { animation: card-in .42s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
@@ -691,6 +696,7 @@ textarea { resize: vertical; }
   background-repeat: no-repeat;
 }
 select.status-select option { background: var(--surface); }
+.status-cancelled { color: var(--muted); font-weight: 700; }
 .status-final { color: var(--green); font-weight: 700; background-color: var(--green-tint); border-color: rgba(47, 122, 85, .3); }
 
 /* ----------------------------------------------------- new-update badge --- */

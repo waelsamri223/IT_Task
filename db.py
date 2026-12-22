@@ -15,11 +15,11 @@ BRANCHES = [
 ]
 
 # Statuses per task type (ordered flow)
-REQUEST_STATUSES = ["New", "Approved", "In Progress", "Delivered"]
-PROBLEM_STATUSES = ["Open", "Investigating", "Fix Deployed", "Resolved"]
+REQUEST_STATUSES = ["New", "Approved", "In Progress", "Delivered", "Cancelled"]
+PROBLEM_STATUSES = ["Open", "Investigating", "Fix Deployed", "Resolved", "Cancelled"]
 
 # Statuses that mean the task is finished (not counted as overdue)
-DONE_STATUSES = {"Delivered", "Resolved"}
+DONE_STATUSES = {"Delivered", "Resolved", "Cancelled"}
 
 
 def get_conn():

@@ -1,17 +1,20 @@
 const STATUSES = {
-  request: ['New', 'Approved', 'In Progress', 'Delivered'],
-  problem: ['Open', 'Investigating', 'Fix Deployed', 'Resolved'],
+  request: ['New', 'Approved', 'In Progress', 'Delivered', 'Cancelled'],
+  problem: ['Open', 'Investigating', 'Fix Deployed', 'Resolved', 'Cancelled'],
 };
 const DONE = { request: 'Delivered', problem: 'Resolved' };
+const CANCELLED = 'Cancelled';
+// finished one way or the other: never overdue, no "new update" tick
+const isClosed = (t) => t.status === DONE[t.type] || t.status === CANCELLED;
 const NOTE_LABEL = { request: 'Delivery notes', problem: 'Resolution notes' };
 
-// The three board columns, and which real status each one stands for per type.
+// The four board columns, and which real status each one stands for per type.
 // Dropping a ticket in a column applies that column's first status.
-const COLUMNS = ['open', 'inprogress', 'done'];
-const COLUMN_LABEL = { open: 'Open', inprogress: 'In Progress', done: 'Done' };
+const COLUMNS = ['open', 'inprogress', 'done', 'cancelled'];
+const COLUMN_LABEL = { open: 'Open', inprogress: 'In Progress', done: 'Done', cancelled: 'Cancelled' };
 const COLUMN_STATUSES = {
-  request: { open: ['New', 'Approved'], inprogress: ['In Progress'], done: ['Delivered'] },
-  problem: { open: ['Open'], inprogress: ['Investigating', 'Fix Deployed'], done: ['Resolved'] },
+  request: { open: ['New', 'Approved'], inprogress: ['In Progress'], done: ['Delivered'], cancelled: ['Cancelled'] },
+  problem: { open: ['Open'], inprogress: ['Investigating', 'Fix Deployed'], done: ['Resolved'], cancelled: ['Cancelled'] },
 };
 
 function columnOf(task) {
@@ -47,7 +50,7 @@ function fmtDate(d) {
 }
 
 function isOverdue(t) {
-  return t.due_date && t.status !== DONE[t.type] &&
+  return t.due_date && !isClosed(t) &&
     new Date(t.due_date + 'T23:59:59') < new Date();
 }
 
@@ -58,7 +61,7 @@ function dueInfo(t) {
   const due = new Date(t.due_date + 'T00:00:00');
   const days = Math.round((due - today) / 86400000);
   const title = fmtDate(t.due_date);
-  if (t.status === DONE[t.type]) return { text: 'Due ' + title, cls: '', title };
+  if (isClosed(t)) return { text: 'Due ' + title, cls: '', title };
   if (days < 0) return { text: `${-days} day${days === -1 ? '' : 's'} overdue`, cls: 'is-overdue', title };
   if (days === 0) return { text: 'Due today', cls: 'is-soon', title };
   if (days === 1) return { text: 'Due tomorrow', cls: 'is-soon', title };
@@ -116,7 +119,7 @@ function markSeen(id, stamp) {
 }
 
 function hasNewUpdate(t) {
-  return !!(seen && t.last_comment_at && t.status !== DONE[t.type] &&
+  return !!(seen && t.last_comment_at && !isClosed(t) &&
     t.last_comment_at > (seen[t.id] || ''));
 }
 
@@ -209,11 +212,12 @@ function setStat(id, value) {
 }
 
 function renderStats() {
-  const cols = { open: 0, inprogress: 0, done: 0 };
+  const cols = { open: 0, inprogress: 0, done: 0, cancelled: 0 };
   for (const t of allTasks) cols[columnOf(t)]++;
   setStat('statOpen', cols.open);
   setStat('statProgress', cols.inprogress);
   setStat('statDone', cols.done);
+  setStat('statCancelled', cols.cancelled);
   setStat('statOverdue', allTasks.filter(isOverdue).length);
   setStat('statUpdates', allTasks.filter(hasNewUpdate).length);
   $('statOverdueBtn').classList.toggle('active', $('fOverdue').checked);
@@ -248,8 +252,9 @@ function cardElement(t, compact) {
   const overdue = isOverdue(t);
   const due = dueInfo(t);
   const done = t.status === DONE[t.type];
+  const cancelled = t.status === CANCELLED;
   const card = document.createElement('article');
-  card.className = `card card-${t.type}${overdue ? ' overdue' : ''}${done ? ' done' : ''}${hasNewUpdate(t) ? ' has-update' : ''}`;
+  card.className = `card card-${t.type}${overdue ? ' overdue' : ''}${done ? ' done' : ''}${cancelled ? ' cancelled' : ''}${hasNewUpdate(t) ? ' has-update' : ''}`;
   if (compact) {
     card.classList.add('board-card');
     card.draggable = true;
@@ -330,11 +335,12 @@ function renderTable(animate) {
   body.innerHTML = '';
   tasks.forEach((t, i) => {
     const overdue = isOverdue(t);
-    const done = t.status === DONE[t.type];
+    const done = isClosed(t);
     const tr = document.createElement('tr');
     if (animate) { tr.classList.add('enter'); tr.style.setProperty('--i', Math.min(i, 20)); }
     if (overdue) tr.classList.add('overdue');
     if (done) tr.classList.add('done');
+    if (t.status === CANCELLED) tr.classList.add('cancelled');
     if (hasNewUpdate(t)) tr.classList.add('has-update');
 
     tr.innerHTML = `
@@ -365,7 +371,8 @@ function statusControl(t) {
   const opts = STATUSES[t.type]
     .map((s) => `<option value="${s}" ${s === t.status ? 'selected' : ''}>${s}</option>`)
     .join('');
-  const cls = t.status === DONE[t.type] ? 'status-select status-final' : 'status-select';
+  const cls = t.status === DONE[t.type] ? 'status-select status-final'
+    : t.status === CANCELLED ? 'status-select status-cancelled' : 'status-select';
   return `<select class="${cls}" data-act="status" data-id="${t.id}">${opts}</select>`;
 }
 
