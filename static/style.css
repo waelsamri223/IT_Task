@@ -229,8 +229,8 @@ h1, h2, h3, .card-title, .modal-head h2 { font-family: var(--serif); }
 .btn-primary:hover { background: var(--brand-hover); }
 .btn-request { background: var(--gold); color: var(--on-gold); }
 .btn-request:hover { background: var(--gold-mid); color: #fff; }
-.btn-problem { background: var(--problem-bg); color: #fff; }
-.btn-problem:hover { background: var(--problem-bg-hover); }
+.btn-problem { background: #7c3aed; color: #fff; }
+.btn-problem:hover { background: #6d28d9; }
 .btn-ghost { background: var(--surface); color: var(--muted); border-color: var(--border); }
 .btn-ghost:hover { color: var(--teal); border-color: var(--border-strong); box-shadow: var(--shadow); }
 .btn-block { width: 100%; }
