@@ -637,6 +637,7 @@ async function removeTask(id) {
 /* ------------------------------------------------------------- wiring ----- */
 $('btnNewRequest').onclick = () => openModal('request');
 $('btnNewProblem').onclick = () => openModal('problem');
+$('btnTest').onclick = () => toast('Test button clicked');
 $('modalClose').onclick = closeModal;
 $('btnCancel').onclick = closeModal;
 $('taskForm').onsubmit = save;
