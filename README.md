@@ -98,12 +98,13 @@ Both open the same form, pre-set to that type; the type can still be switched in
 | Approved | Investigating |
 | In Progress | Fix Deployed |
 | Delivered | Resolved |
+| Cancelled | Cancelled |
 
 **Closing documentation** — one field, labeled per type: *Delivery notes* for requests,
 *Resolution notes* for problems. Fill it in when moving to Delivered / Resolved.
 
-**Viewing** — open tickets show on a **Kanban board** with three columns: **Open**, **In Progress**,
-**Done**. Each ticket is a card carrying the drag handle, Request/Problem badge, ticket number,
+**Viewing** — open tickets show on a **Kanban board** with four columns: **Open**, **In Progress**,
+**Done**, **Cancelled**. Each ticket is a card carrying the drag handle, Request/Problem badge, ticket number,
 title, description, branch / requester / due-date chips, the closing note block (when filled), a
 status dropdown and a **Comments (n)** button. Overdue cards get a red OVERDUE chip and a light-red
 background. A **Board / Table** toggle in the filter bar switches to the compact table view, and the
@@ -118,10 +119,11 @@ also holds its sub-statuses in the dropdown, so nothing is lost:
 | Open | New, Approved | Open |
 | In Progress | In Progress | Investigating, Fix Deployed |
 | Done | Delivered | Resolved |
+| Cancelled | Cancelled | Cancelled |
 
 Dropping into a column sets that column's first status, then use the card's dropdown to pick the
 exact one (for example Open → Approved). The same moves are possible from the table's status
-dropdown, and on narrow screens the three columns stack vertically.
+dropdown, and on narrow screens the four columns stack vertically.
 
 Board cards have no Edit / Delete buttons — open a ticket with its title or the Comments button and
 use **Edit ticket** in the detail view (Edit/Delete stay on the table view).
@@ -133,7 +135,7 @@ from the box at the bottom and removed individually. The comment count is visibl
 in the table without opening the ticket, and deleting a ticket removes its comments.
 
 Filters (type, branch, status), live text search and an "Overdue only" toggle apply to both views.
-Any task whose due date has passed and is not yet Delivered/Resolved is highlighted in red.
+Any task whose due date has passed and is not yet Delivered/Resolved/Cancelled is highlighted in red.
 
 ## Files
 
