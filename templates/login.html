@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bayt Altawabel - IT Team Login</title>
+  <link rel="icon" type="image/png" href="/static/logo.png?v={{ app_version }}">
+  <link rel="stylesheet" href="/static/style.css?v={{ app_version }}">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('itTheme'); } catch (e) {}
+      if (t !== 'dark' && t !== 'light') {
+        t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <img class="login-logo" src="/static/logo.png?v={{ app_version }}" alt="Bayt Altawabel">
+    <h1>IT Team Dashboard</h1>
+    <p class="login-sub">Team access only</p>
+    {% if error %}<div class="login-error">{{ error }}</div>{% endif %}
+    <form method="post" action="/login">
+      <label for="password">Team password</label>
+      <div class="pw-wrap">
+        <input id="password" name="password" type="password" autofocus required autocomplete="current-password">
+        <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">Show</button>
+      </div>
+      <p class="caps-hint hidden" id="capsHint">Caps Lock is on</p>
+      <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Enter dashboard</button>
+    </form>
+  </div>
+  <script>
+    (function () {
+      var pw = document.getElementById('password');
+      var tog = document.getElementById('pwToggle');
+      var caps = document.getElementById('capsHint');
+      tog.onclick = function () {
+        var show = pw.type === 'password';
+        pw.type = show ? 'text' : 'password';
+        tog.textContent = show ? 'Hide' : 'Show';
+        tog.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        pw.focus();
+      };
+      function checkCaps(e) {
+        if (e.getModifierState) caps.classList.toggle('hidden', !e.getModifierState('CapsLock'));
+      }
+      pw.addEventListener('keydown', checkCaps);
+      pw.addEventListener('keyup', checkCaps);
+      document.querySelector('form').addEventListener('submit', function () {
+        var b = document.getElementById('loginBtn');
+        b.textContent = 'Signing in...';
+        b.style.opacity = '.8';
+      });
+    })();
+  </script>
+</body>
+</html>
