@@ -15,6 +15,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field, field_validator
 
 import db
+import email_reader
 
 BASE_DIR = Path(__file__).parent
 
@@ -122,6 +123,10 @@ class CommentIn(BaseModel):
         return v.strip()
 
 
+class EmailIn(BaseModel):
+    text: str = Field(min_length=1, max_length=20000)
+
+
 # ---------------------------------------------------------------- pages -----
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
@@ -199,6 +204,12 @@ def api_create_task(payload: TaskIn, request: Request):
     task = db.create_task(payload.validated())
     _log(request, task, "created", f"added a new {task['type']} {_ref(task)} at {task['branch']}")
     return task
+
+
+@app.post("/api/parse-email", dependencies=[Depends(require_auth)])
+def api_parse_email(payload: EmailIn):
+    """Suggest ticket fields for a pasted email. Saves nothing."""
+    return email_reader.parse_pasted(payload.text)
 
 
 @app.put("/api/tasks/{task_id}", dependencies=[Depends(require_auth)])

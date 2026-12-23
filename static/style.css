@@ -161,6 +161,13 @@ h1, h2, h3, .card-title, .modal-head h2 { font-family: var(--serif); }
 *::-webkit-scrollbar { width: 9px; height: 9px; }
 *::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
 
+/* --------------------------------------------------------- add from email -- */
+.mail-hint {
+  margin: 0 0 14px; padding: 9px 12px; font-size: 13px; color: var(--teal);
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+}
+.mail-hint.is-warn { color: var(--problem); border-color: currentColor; }
+
 /* ------------------------------------------------------------- topbar ----- */
 .topbar {
   display: flex;

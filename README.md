@@ -85,6 +85,10 @@ Notes for shared use:
 **Adding a task** — two buttons in the top bar: `+ Add Request` and `+ Add Problem`.
 Both open the same form, pre-set to that type; the type can still be switched inside the form.
 
+**Add from email** — click the button (or press `E`), paste an email and the form is filled in with
+type, title, description, branch and requester. Nothing is saved until you check it and press Save.
+The text is read on this server by the rules in `email_reader.py`; it is not sent anywhere else.
+
 **Fields**: title, description, branch, requested by / reported by, due date, status, and notes.
 
 **Branches**: Laysen Valley, Faisallia Tower, Lumiere, Staff Accommodation, Head Office

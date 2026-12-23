@@ -399,6 +399,7 @@ function setType(type) {
 }
 
 function openModal(type, task = null) {
+  $('mailHint').classList.add('hidden');
   $('modal').classList.remove('hidden');
   $('formError').textContent = '';
   $('taskId').value = task ? task.id : '';
@@ -415,6 +416,43 @@ function openModal(type, task = null) {
 }
 
 function closeModal() { $('modal').classList.add('hidden'); }
+
+/* ------------------------------------------------------- add from email --- */
+const MAIL_HINT = {
+  yes: 'Filled in from the email. Please check it, then save.',
+  unsure: 'Not sure this email is a task. Save it only if it is.',
+  no: 'This does not look like an IT task. Save it only if it is.',
+};
+
+function openMail() {
+  $('inMail').value = '';
+  $('mailError').textContent = '';
+  $('mailModal').classList.remove('hidden');
+  setTimeout(() => $('inMail').focus(), 30);
+}
+
+function closeMail() { $('mailModal').classList.add('hidden'); }
+
+async function readMail(e) {
+  e.preventDefault();
+  const text = $('inMail').value.trim();
+  if (!text) { $('mailError').textContent = 'Paste the email text first.'; return; }
+  $('mailError').textContent = '';
+  $('btnReadMail').disabled = true;
+  try {
+    const s = await api('/api/parse-email', { method: 'POST', body: JSON.stringify({ text }) });
+    if (!s || $('mailModal').classList.contains('hidden')) return;   // closed meanwhile
+    closeMail();
+    openModal(s.type, { ...s, id: '' });      // no id: saving creates a new ticket
+    $('mailHint').textContent = MAIL_HINT[s.decision] + (s.branch ? '' : ' Choose the branch: the email does not say it clearly.');
+    $('mailHint').classList.toggle('is-warn', s.decision !== 'yes' || !s.branch);
+    $('mailHint').classList.remove('hidden');
+  } catch (err) {
+    $('mailError').textContent = err.message;
+  } finally {
+    $('btnReadMail').disabled = false;
+  }
+}
 
 /* ------------------------------------------------------- ticket details --- */
 let detailId = null;
@@ -637,6 +675,10 @@ async function removeTask(id) {
 /* ------------------------------------------------------------- wiring ----- */
 $('btnNewRequest').onclick = () => openModal('request');
 $('btnNewProblem').onclick = () => openModal('problem');
+$('btnFromEmail').onclick = openMail;
+$('mailForm').onsubmit = readMail;
+$('mailClose').onclick = closeMail;
+$('mailCancel').onclick = closeMail;
 $('modalClose').onclick = closeModal;
 $('btnCancel').onclick = closeModal;
 $('taskForm').onsubmit = save;
@@ -644,6 +686,7 @@ $('modal').onclick = (e) => { if (e.target === $('modal')) closeModal(); };
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   closeModal();
+  closeMail();
   closeDetail();
   cancelDone();
 });
@@ -807,12 +850,13 @@ $('inComment').addEventListener('keydown', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const typing = e.target.closest('input, textarea, select, [contenteditable]');
-  const modalOpen = ['modal', 'detailModal', 'doneModal'].some((m) => !$(m).classList.contains('hidden'));
+  const modalOpen = ['modal', 'mailModal', 'detailModal', 'doneModal'].some((m) => !$(m).classList.contains('hidden'));
   if (typing || modalOpen) return;
   const k = e.key.toLowerCase();
   if (k === '/') { e.preventDefault(); $('fSearch').focus(); $('fSearch').select(); }
   else if (k === 'r') { e.preventDefault(); openModal('request'); }
   else if (k === 'p') { e.preventDefault(); openModal('problem'); }
+  else if (k === 'e') { e.preventDefault(); openMail(); }
   else if (k === 'b') setView('board');
   else if (k === 't') setView('table');
   else if (k === 'd') toggleTheme();
